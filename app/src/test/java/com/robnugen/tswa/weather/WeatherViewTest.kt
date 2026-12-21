@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Locale
 
 class WeatherViewTest {
     private val sample =
@@ -53,17 +52,17 @@ class WeatherViewTest {
     }
 
     @Test
-    fun tenDaysStartWithTodayThenWeekdays() {
-        val days = WeatherView.days(sample, Locale.ENGLISH)
+    fun tenDaysStartWithTodayThenDateAndKanjiWeekday() {
+        val days = WeatherView.days(sample)
         assertEquals(10, days.size)
         assertEquals("Today", days[0].name)
-        assertEquals("Tue", days[1].name) // 2026-11-24
-        assertEquals("Wed", days[9].name) // 2026-12-02
+        assertEquals("24 (火)", days[1].name) // 2026-11-24
+        assertEquals("02 (水)", days[9].name) // 2026-12-02
     }
 
     @Test
     fun rangeBarsSitOnTheTenDayRange() {
-        val days = WeatherView.days(sample, Locale.ENGLISH)
+        val days = WeatherView.days(sample)
         days.forEach {
             assertTrue(it.barStart >= 0f)
             assertTrue(it.barWidth >= 0.04f)

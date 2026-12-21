@@ -1,7 +1,7 @@
 package com.robnugen.tswa.weather
 
 import java.time.LocalDate
-import java.time.format.TextStyle
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -112,10 +112,7 @@ object WeatherView {
             forecast.hourly.isDay.getOrNull(i) != 0
         }
 
-    fun days(
-        forecast: Forecast,
-        locale: Locale = Locale.getDefault(),
-    ): List<DaySlot> {
+    fun days(forecast: Forecast): List<DaySlot> {
         val d = forecast.daily
         val lows = d.lowC.filterNotNull()
         val highs = d.highC.filterNotNull()
@@ -127,7 +124,7 @@ object WeatherView {
             val start = if (low == null) 0f else ((low - weekMin) / span).toFloat()
             val width = if (low == null || high == null) 0f else ((high - low) / span).toFloat()
             DaySlot(
-                name = if (i == 0) "Today" else weekday(d.time[i], locale),
+                name = if (i == 0) "Today" else dateAndWeekday(d.time[i]),
                 glyph = Glyph.forCode(d.weatherCode.getOrNull(i)),
                 rainPercent = d.rainPercentMax.getOrNull(i),
                 lowC = low,
@@ -138,10 +135,11 @@ object WeatherView {
         }
     }
 
-    private fun weekday(
-        isoDate: String,
-        locale: Locale,
-    ): String = LocalDate.parse(isoDate).dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+    // "22 (火)": two-digit day of the month and the one-kanji weekday,
+    // whatever the phone's language, in ASCII brackets.
+    private val DATE_AND_WEEKDAY = DateTimeFormatter.ofPattern("dd '('E')'", Locale.JAPANESE)
+
+    private fun dateAndWeekday(isoDate: String): String = LocalDate.parse(isoDate).format(DATE_AND_WEEKDAY)
 
     // Today's chance of rain, and whether it is worth a mention next to
     // the high and low.
