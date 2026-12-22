@@ -1,8 +1,7 @@
 name: Quality
 
+# Pushes to master are checked by android.yml, which calls this first.
 on:
-  push:
-    branches: [ master ]
   pull_request:
   workflow_call:
 

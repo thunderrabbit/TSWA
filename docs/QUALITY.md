@@ -35,11 +35,12 @@ $JAVA_HOME/bin/java -jar ~/workspace/tools/detekt/detekt-cli.jar \
 
 ## In CI
 
-`.github/workflows/quality.yml` runs all of them on every push to
-master and every pull request. The release workflow also calls it as
-its first job, and the release build `needs` that job: a red Quality
-run means no release is built. That dependency was added on
-2026-11-22 at Rob's direction, the day the tools landed.
+`.github/workflows/quality.yml` runs all of them on every pull request.
+On a push to master the release workflow calls it as its first job, and
+the release build `needs` that job: a red Quality job means no release
+is built. That dependency was added on 2026-11-22 at Rob's direction,
+the day the tools landed. Until 2026-12-23 a push to master also started
+Quality on its own, so every check ran twice.
 
 ## Compose naming
 
