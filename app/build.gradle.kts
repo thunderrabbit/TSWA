@@ -12,12 +12,12 @@ val tswaBaseVersionName = "0.5.14"
 
 android {
     namespace = "com.robnugen.tswa"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.robnugen.tswa"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 36
         versionCode = (project.findProperty("tswaVersionCode") as String?)?.toIntOrNull() ?: 1
         versionName = (project.findProperty("tswaVersionName") as String?) ?: tswaBaseVersionName
     }
@@ -69,7 +69,7 @@ android {
 }
 
 dependencies {
-    // The newest Compose BOM that still builds against compileSdk 34.
+    // The newest Compose BOM built for Kotlin 1.9.
     val composeBom = platform("androidx.compose:compose-bom:2024.06.00")
     implementation(composeBom)
     implementation("androidx.activity:activity-compose:1.9.0")

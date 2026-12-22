@@ -33,7 +33,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.13'
 
       - name: Show preinstalled Android SDK
         run: |
@@ -70,7 +70,7 @@ jobs:
           echo "::notice title=Keystore alias::The decoded keystore holds its key under the alias: $FOUND"
           echo "TSWA_KEY_ALIAS=$FOUND" >> "$GITHUB_ENV"
 
-      - name: Build signed release APK
+      - name: Build signed release APK and Play bundle
         if: ${{ env.HAS_KEYSTORE == 'true' }}
         env:
           TSWA_KEYSTORE_PATH: ${{ runner.temp }}/tswa-release.jks
@@ -78,7 +78,7 @@ jobs:
           TSWA_KEY_PASSWORD: ${{ secrets.TSWA_KEY_PASSWORD }}
         run: |
           set +e
-          gradle :app:assembleRelease -PtswaVersionCode=${{ github.run_number }} -PtswaVersionName=${{ env.APP_VERSION_FULL }} --stacktrace 2>&1 | tee build-release.log
+          gradle :app:assembleRelease :app:bundleRelease -PtswaVersionCode=${{ github.run_number }} -PtswaVersionName=${{ env.APP_VERSION_FULL }} --stacktrace 2>&1 | tee build-release.log
           code=${PIPESTATUS[0]}
           if [ "$code" != "0" ]; then
             echo "Release build failed; publishing the error extract as an annotation."
@@ -93,6 +93,15 @@ jobs:
         with:
           name: tswa-release
           path: app/build/outputs/apk/release/app-release.apk
+
+      # For Google Play only, so it stays off the GitHub Release: phones
+      # cannot install a bundle.
+      - name: Upload Play bundle
+        if: ${{ env.HAS_KEYSTORE == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: tswa-play-bundle
+          path: app/build/outputs/bundle/release/app-release.aab
 
       - name: Publish GitHub Release
         if: ${{ env.HAS_KEYSTORE == 'true' }}

@@ -17,7 +17,7 @@ private const val FAHRENHEIT_AT_ZERO_C = 32.0
 
 // From here up a shown value keeps only ROUGH_FIGURES significant figures,
 // and from a million up it reads in words, biggest first.
-private val ROUGH_FROM = BigDecimal(5_000)
+private val ROUGH_FROM = BigDecimal("5000")
 private const val ROUGH_FIGURES = 3
 private val NUMBER_WORDS =
     listOf(
@@ -31,6 +31,18 @@ private val NUMBER_WORDS =
 // zeros after the point dropped: 1.80 reads "1.8".
 private fun grouped(number: BigDecimal): String =
     DecimalFormat("#,##0.##", DecimalFormatSymbols(Locale.US)).format(number.stripTrailingZeros())
+
+// A big number to ROUGH_FIGURES figures, and what goes between it and the
+// scale's symbol: a space after a word, nothing after a digit.
+private fun roughly(exact: BigDecimal): Pair<String, String> {
+    val rough = exact.round(MathContext(ROUGH_FIGURES, RoundingMode.HALF_UP))
+    val word = NUMBER_WORDS.firstOrNull { rough.abs() >= it.first }
+    return if (word == null) {
+        grouped(rough) to ""
+    } else {
+        grouped(rough.divide(word.first)) + " " + word.second to " "
+    }
+}
 
 // Celsius is the only stored temperature; every scale is a view of it.
 // The order here is the order the tap steps through.
@@ -59,18 +71,13 @@ enum class Scale(
     ): String {
         val exact = BigDecimal(convert(celsius).toString())
         val rounded = exact.setScale(1, RoundingMode.HALF_UP)
-        if (rounded.abs() < ROUGH_FROM) {
-            val number = if (rounded.signum() == 0) "0.0" else rounded.toPlainString()
-            return if (withSymbol) number + symbol else number
-        }
-        val rough = exact.round(MathContext(ROUGH_FIGURES, RoundingMode.HALF_UP))
-        val word = NUMBER_WORDS.firstOrNull { rough.abs() >= it.first }
-        if (word == null) {
-            val number = grouped(rough)
-            return if (withSymbol) number + symbol else number
-        }
-        val number = grouped(rough.divide(word.first)) + " " + word.second
-        return if (withSymbol) "$number $symbol" else number
+        val (number, gap) =
+            when {
+                rounded.signum() == 0 -> "0.0" to ""
+                rounded.abs() < ROUGH_FROM -> rounded.toPlainString() to ""
+                else -> roughly(exact)
+            }
+        return if (withSymbol) number + gap + symbol else number
     }
 
     companion object {

@@ -6,7 +6,7 @@
 #   - The phone is paired and connected: `adb devices` lists it.
 #       adb pair <host>:<pairing-port> <code>   # once per phone
 #       adb connect <host>:<connect-port>       # mDNS usually does this
-#   - JDK 17, the Android SDK and Gradle 8.7+ are installed.
+#   - JDK 17, the Android SDK and Gradle 8.13+ are installed.
 #   - The signing key sits outside git, in ../TSWA-secrets/:
 #       tswa-release.jks   the same key CI signs with
 #       password.txt       its password, on one line
