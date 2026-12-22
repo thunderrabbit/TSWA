@@ -9,6 +9,9 @@ runs `.github/workflows/android.yml`:
   carrying that same APK. Per Rob (2026-11-21) there is deliberately no
   debug build: its throwaway per-run signing key caused "App Not
   Installed" clashes on his phone.
+- **tswa-play-bundle** artifact: the same build as a signed app bundle
+  (`.aab`), the only format Google Play takes. It is not on the GitHub
+  Release because phones cannot install it.
 
 ## Locally (optional)
 Needs JDK 17 and the Android SDK, then:
