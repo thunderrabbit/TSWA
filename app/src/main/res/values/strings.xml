@@ -5,7 +5,7 @@
     <string name="tab_weather">Weather</string>
     <string name="tab_converter">Converter</string>
     <string name="tab_settings">Settings</string>
-    <string name="footer">TSWA — Two Skies Weather App · GPL-3.0 · Made so Rob can tell family in the USA what the weather is in Adelaide.</string>
+    <string name="footer">TSWA — Two Skies Weather App · GPL-3.0 · Made so you can tell people in the USA what the weather is like around the world.</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="privacy_url" translatable="false">https://tswa.robnugen.com/privacy/</string>
 </resources>
