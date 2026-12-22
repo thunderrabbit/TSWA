@@ -58,3 +58,13 @@ tag and strictly increases from build to build. The property's default
 of 1 in `app/build.gradle.kts` only applies to local builds, which CI
 never ships. (The first draft of this page, shipped in v0.3.0.21,
 wrongly called this a gap; corrected in 0.3.1.)
+
+## Direct installs
+
+`tools/deploy-to-phone.sh` installs a build that never went through CI.
+It reuses the `versionCode` already on the phone (1 on a fresh phone), so
+only CI ever raises the number and the next CI or Play build always
+installs over a direct one. To tell such builds apart, their versionName
+ends in the git commit, plus `-dirty` when there were uncommitted edits:
+`0.5.14.46-63593e9-dirty`. A version with a commit in it is never a
+release.

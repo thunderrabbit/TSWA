@@ -48,12 +48,15 @@ fi
 echo "Phone: $("$ADB" shell getprop ro.product.model | tr -d '\r')"
 
 # --- choose the version ------------------------------------------------
-# Android refuses to install a lower versionCode over a higher one, so
-# go one past whatever the phone has. CI uses its run number instead.
+# Android refuses to install a lower versionCode over a higher one, but
+# accepts the same one. So reuse the phone's code: only CI raises it, and
+# the next CI or Play build always installs over this one. The commit in
+# the name tells direct installs apart.
 installed=$("$ADB" shell dumpsys package "$PACKAGE" | grep -o 'versionCode=[0-9]*' | head -1 | cut -d= -f2 || true)
-code=$(( ${installed:-0} + 1 ))
+code=${installed:-1}
 base=$(sed -n 's/^val tswaBaseVersionName = "\(.*\)"/\1/p' app/build.gradle.kts)
-name="$base.$code"
+commit=$(git describe --always --dirty --exclude '*')
+name="$base.$code-$commit"
 echo "Installed versionCode: ${installed:-none}; building $name (versionCode $code)"
 
 # --- build -------------------------------------------------------------
