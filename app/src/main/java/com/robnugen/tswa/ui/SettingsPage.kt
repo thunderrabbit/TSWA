@@ -1,5 +1,11 @@
 package com.robnugen.tswa.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,9 +15,12 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -19,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.robnugen.tswa.R
 import com.robnugen.tswa.temperature.Scale
 import com.robnugen.tswa.temperature.ScaleChoice
 import com.robnugen.tswa.weather.Place
@@ -33,6 +43,31 @@ fun SettingsPage(
     ScalesCard(enabled, onToggle)
     SavePlaceButton(current, places.saved, places.onSave)
     SavedPlacesCard(places.saved, places.onMove, places.onDelete)
+    PrivacyLink()
+}
+
+// Opens the privacy policy in the browser. Google Play requires a link to
+// it inside the app.
+@Composable
+private fun PrivacyLink() {
+    val context = LocalContext.current
+    val url = stringResource(R.string.privacy_url)
+    TextButton(onClick = { openInBrowser(context, url) }, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.privacy_policy), color = TswaColors.Amber, fontSize = 14.sp)
+    }
+}
+
+private fun openInBrowser(
+    context: Context,
+    url: String,
+) {
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    } catch (e: ActivityNotFoundException) {
+        // No browser on this phone: show the address instead.
+        Log.w("TSWA", "Nothing can open $url", e)
+        Toast.makeText(context, url, Toast.LENGTH_LONG).show()
+    }
 }
 
 // The saved list and what can be done to it from Settings.
