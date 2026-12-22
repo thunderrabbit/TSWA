@@ -7,13 +7,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -77,7 +84,8 @@ fun TswaApp(state: AppState) {
     Column(
         Modifier
             .fillMaxSize()
-            .background(TswaColors.Background),
+            .background(TswaColors.Background)
+            .windowInsetsPadding(contentInsets()),
     ) {
         Column(
             Modifier
@@ -95,6 +103,14 @@ fun TswaApp(state: AppState) {
         TabBar(current, onSelect = state::showTab)
     }
 }
+
+// Room for the status bar, a camera cutout and the keyboard. The bottom
+// bar is left to the tab bar, whose colour runs on behind it.
+@Composable
+private fun contentInsets(): WindowInsets =
+    WindowInsets.safeDrawing
+        .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+        .union(WindowInsets.ime)
 
 // The page for the chosen tab.
 @Composable
